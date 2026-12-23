@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Imbalanccee</title>
 <meta name="claude:search" content="Сторінка Imbalanccee з кнопками Instagram, Telegram і WhatsApp. Піксельний ангел із крилами та мечем, туман, блискавки й звук після натискання на заставку.">
 <style>
@@ -34,6 +34,7 @@ p{margin:0}
 @keyframes spin{0%,35%{transform:rotateY(0)}75%,100%{transform:rotateY(360deg)}}
 </style>
 <section>
+  <p id="motto">Ми за все платимо.<br>Десь — грошима,<br>десь — душею</p>
   <nav class="social">
     <a class="ig" aria-label="Instagram" href="https://instagram.com/yumysko" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
     <a class="tg" aria-label="Telegram" href="https://t.me/yumysko" target="_blank" rel="noopener"><i class="fa-brands fa-telegram" aria-hidden="true"></i></a>
@@ -102,11 +103,22 @@ btn.addEventListener('click',()=>{
 const c=document.getElementById('bg'),x=c.getContext('2d'),img=new Image();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let feathers=[],bolt=null,nextBolt=3,px=[],sparks=[],w,h,cell,ox,oy,t0=performance.now();
+function place(){
+  if(matchMedia('(orientation:landscape) and (max-height:520px)').matches){ // sideways phone: angel left, text right
+    cell=Math.min(w*.5/img.width,(h-40)/(img.height*.92+48.5));
+    const H=img.height*cell;
+    ox=(w*.5-img.width*cell)/2;oy=20+Math.max(0,(h-40-cell*(img.height*.92+48.5))/2)+48.5*cell-.08*H;
+    return;
+  }
+  const top=58,avail=Math.max(150,document.querySelector('main').getBoundingClientRect().top+scrollY-top);
+  cell=Math.min(w/img.width,avail/(img.height*.92+48.5),4);
+  const H=img.height*cell;
+  ox=(w-img.width*cell)/2;oy=top+Math.max(0,(avail-cell*(img.height*.92+48.5))*.65)+48.5*cell-.08*H;
+}
 function layout(){
   const d=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;
   c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
-  cell=Math.min(w/img.width,h*.55/img.height);
-  ox=(w-img.width*cell)/2;oy=Math.max(118,(h*.8-img.height*cell)/2);
+  place();
   sparks=Array.from({length:70},()=>({x:Math.random()*w,y:Math.random()*h,v:6+Math.random()*16,s:2+Math.random()*3,red:Math.random()<.25}));
 }
 function strike(t){
@@ -145,7 +157,7 @@ const letters=[];
 [...'Imbalanccee'].forEach((ch,i)=>F[ch].split(' ').forEach((row,y)=>[...row].forEach((v,k)=>{
   if(v==='1')letters.push({x:i*6+k,y,d:Math.random()*1.2,p:Math.random()*6})})));
 function nick(t){
-  const u=Math.min(w*.94,760)/65,v=u*1.9,left=(w-65*u)/2,top=Math.max(64,oy+img.height*cell*.08-v*6.6),wave=(t*18)%110-10;
+  const u=Math.min(w*.94,img.width*cell*.98)/65,v=u*1.9,left=ox+(img.width*cell-65*u)/2,top=Math.max(12,oy+img.height*cell*.08-v*6.6),wave=(t*18)%110-10;
   for(const p of letters){
     const k=Math.min(1,Math.max(0,(t-.6-p.d)/1.2));if(!k)continue;
     const g=still?0:Math.max(0,1-Math.abs(p.x-wave)/6),bob=still?0:Math.sin(t*1.6+p.x*.25)*2;
@@ -204,7 +216,9 @@ img.onload=()=>{
     const n=(y*o.width+i)*4;if(d[n+3]<128)continue;
     px.push({x:i,y,col:`rgb(${d[n]},${d[n+1]},${d[n+2]})`,d:Math.random()*1.3,fx:(Math.random()-.5)*160,fy:(Math.random()-.5)*160});
   }
-  layout();addEventListener('resize',()=>{layout();if(still)draw(0)});
+  layout();if(window.ResizeObserver)new ResizeObserver(()=>{place();if(still)draw(0)}).observe(document.querySelector('main'));
+  document.fonts&&document.fonts.ready.then(()=>{place();if(still)draw(0)});
+  addEventListener('resize',()=>{layout();if(still)draw(0)});
   addEventListener('enter',()=>{t0=performance.now();nextBolt=3;bolt=null;feathers=[]});
   requestAnimationFrame(n=>{t0=n;draw(n)});
 };
@@ -213,7 +227,7 @@ img.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAACRCAYAAAD9/TVtAAD/m
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap" rel="stylesheet">
 <style>#quote{margin:12px auto 0;max-width:420px;min-height:4em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font:17px/1.4 'Pixelify Sans',ui-monospace,monospace;color:#cfc9c0;text-shadow:0 0 10px #b3202c,0 0 4px #000}
-#quote::before,#quote::after{content:'✝';color:#b3202c;font-size:14px;line-height:1}</style>
+#quote::before,#quote::after{content:'✝\FE0E';color:#b3202c;font-size:14px;line-height:1}</style>
 <script>
 (()=>{
 const Q=["Навіть зламане крило пам'ятає небо.", "Небо мовчить, але все пам'ятає.", "Я падав, щоб навчитися літати вдруге.", "Меч відпочиває. Війна всередині ні.", "Не кожен ангел приходить із миром.", "Шрами на крилах теж пір'я досвіду.", "Темрява лише чекає на блискавку.", "Воїн на колінах ще не переможений.", "Після грози небо чесніше.", "Кожне перо має свою битву.", "Тиша перед бурею теж відповідь.", "Навіть янгол війни хоче додому.", "Корона з терну не блищить, а тримається.", "Мої демони знають, що я не здаюся.", "Світло найгостріше там, де темно."];
@@ -230,5 +244,27 @@ addEventListener('enter',()=>{el.textContent='';setTimeout(type,1800)});
 setInterval(()=>{if(today()!==shown&&shown)type()},60000);
 })();
 </script>
+<style>#motto{margin:0 auto 14px;text-align:center;font:clamp(15px,4.6vw,22px)/1.3 'Pixelify Sans',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:transparent;background:linear-gradient(100deg,#8f877d 35%,#fff 50%,#8f877d 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 8px #b3202c);animation:shine 5s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-66% 0}}</style>
+<style>
+/* phones: sizes follow the visible screen, clear of the notch and the browser bars */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#070709}
+body{min-height:100vh;min-height:100svh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;padding:16px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#bg{height:100vh;height:100lvh}
+#snd{top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));touch-action:manipulation}
+#enter{touch-action:manipulation;text-align:center;letter-spacing:.12em;font-size:clamp(17px,5.4vw,22px)}
+#motto{margin:0 auto clamp(10px,2.2vh,20px);font-size:clamp(14px,min(4.6vw,2.7vh),22px);line-height:1.35}
+#motto::after{content:'';display:block;width:72px;height:1px;margin:clamp(8px,1.6vh,14px) auto 0;background:linear-gradient(90deg,transparent,#b3202c,transparent)}
+.social{gap:clamp(18px,8vw,34px)}
+.social i{width:clamp(56px,min(20vw,10vh),86px);height:clamp(56px,min(20vw,10vh),86px);font-size:clamp(28px,min(10vw,5vh),42px)}
+#quote{margin:clamp(6px,1.4vh,14px) auto 0;gap:4px;min-height:5.6em;font-size:clamp(14px,min(4.2vw,2.3vh),17px)}
+@media (orientation:landscape) and (max-height:520px){
+body{align-items:center;justify-content:flex-end}
+main{width:50%;padding-top:40px}
+.social i{width:58px;height:58px;font-size:30px}
+#motto{font-size:15px}
+#quote{min-height:4.4em;font-size:14px}
+}
+</style>
 </body>
 </html>
