@@ -44,6 +44,7 @@ p{margin:0}
 </style>
 <section>
   <p id="xmas" hidden>✦︎ Щасливого Різдва ✦︎</p>
+  <p id="ny" hidden><small>✦︎ З Новим роком ✦︎</small><b>2027</b></p>
   <p id="motto">Ми за все платимо.<br>Десь — грошима,<br>десь — душею</p>
   <nav class="social">
     <a class="ig" aria-label="Instagram" href="https://instagram.com/yumysko" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
@@ -187,6 +188,29 @@ function rain(t){ // thin slanted pixel drops, brighter right after lightning
   }
   x.globalAlpha=1;
 }
+const nyEl=document.getElementById('ny');
+let shots=[],nextShot=1;
+function fireworks(t){
+  if(!nyEl||nyEl.hidden)return;
+  if(t<nextShot-2)nextShot=t+1; // the clock restarts after the entry screen
+  if(t>nextShot){
+    shots.push({x:w*(.12+Math.random()*.76),y:h*(.08+Math.random()*.3),born:t,c:['#ffd873','#ff4d5e','#f4efe6','#ffb14a'][Math.floor(Math.random()*4)],r:50+Math.random()*60});
+    nextShot=t+.6+Math.random()*.9;
+  }
+  shots=shots.filter(f=>t>=f.born&&t-f.born<1.8);
+  for(const f of shots){
+    const a=(t-f.born)/1.8,e=1-Math.pow(1-a,3);
+    x.fillStyle=f.c;
+    for(let i=0;i<28;i++){
+      const an=i/28*6.283,R=f.r*e*(i%2?1:.6);
+      for(let k=0;k<3;k++){ // short fading tail
+        x.globalAlpha=(1-a)*(1-k*.3);
+        x.fillRect(f.x+Math.cos(an)*(R-k*6*(1-a)),f.y+Math.sin(an)*(R-k*6*(1-a))+a*a*40,3,3);
+      }
+    }
+  }
+  x.globalAlpha=1;
+}
 function draw(now){
   const t=still?99:(now-t0)/1000;
   x.fillStyle='#070709';x.fillRect(0,0,w,h);
@@ -199,7 +223,7 @@ function draw(now){
   const glow=x.createRadialGradient(cx,cy,0,cx,cy,R);
   glow.addColorStop(0,`rgba(170,35,45,${.28+(still?0:.16*Math.sin(t*2))})`);glow.addColorStop(1,'rgba(170,35,45,0)');
   x.fillStyle=glow;x.fillRect(cx-R,cy-R,R*2,R*2);
-  if(!still)lightning(t);
+  if(!still){lightning(t);fireworks(t)}
   nick(t);
   const since=bolt?t-bolt.born:9; // the angel bursts apart only when lightning strikes
   const burst=!still&&since>.6&&since<2?Math.sin((since-.6)/1.4*Math.PI):0; // eyes first, then the burst
@@ -304,6 +328,18 @@ main{width:50%;padding-top:40px}
 (()=>{ // shown only on 25 December 2026, by the visitor's own clock
 const el=document.getElementById('xmas');
 function check(){const n=new Date();el.hidden=!(n.getFullYear()===2026&&n.getMonth()===11&&n.getDate()===25)}
+check();setInterval(check,30000);
+})();
+</script>
+<style>#ny{margin:0 auto clamp(8px,1.6vh,14px);display:flex;flex-direction:column;align-items:center;text-align:center;font-family:'Pixelify Sans',ui-monospace,monospace;text-transform:uppercase;line-height:1.1}
+#ny[hidden]{display:none}
+#ny small{font-size:clamp(14px,min(4.6vw,2.4vh),20px);letter-spacing:.14em;color:#ffe9b8;text-shadow:0 0 10px #d99a2b}
+#ny b{font-weight:400;font-size:clamp(34px,min(13vw,6.4vh),60px);letter-spacing:.12em;color:transparent;background:linear-gradient(100deg,#b8811f 25%,#ffe9a8 42%,#fff 50%,#ffe9a8 58%,#b8811f 75%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 10px #d99a2b) drop-shadow(0 0 18px #b3202c);animation:shine 3.5s linear infinite}
+@media (orientation:landscape) and (max-height:520px){#ny small{font-size:13px}#ny b{font-size:30px}}</style>
+<script>
+(()=>{ // from 31 December 2026 to 7 January 2027, by the visitor's own clock
+const el=document.getElementById('ny');
+function check(){const n=new Date();el.hidden=!(n>=new Date(2026,11,31)&&n<new Date(2027,0,8))}
 check();setInterval(check,30000);
 })();
 </script>
